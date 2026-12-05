@@ -1,0 +1,6 @@
+{
+  "name": "Lost & Found",
+  "description": "Multi-college campus Lost & Found platform connecting students and staff across Karnataka KCET engineering colleges to report, discover, and recover lost belongings.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
