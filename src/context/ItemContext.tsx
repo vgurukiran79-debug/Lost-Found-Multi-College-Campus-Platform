@@ -54,11 +54,11 @@ const ItemContext = createContext<ItemContextValue | undefined>(undefined);
 
 function bootstrapStorage() {
   const alreadySeeded = readStorage<boolean>(STORAGE_KEYS.SEEDED, false);
-  const storedItems = readStorage<ItemReport[] | null>(STORAGE_KEYS.ITEMS, null);
-  const storedClaims = readStorage<ClaimRecord[] | null>(STORAGE_KEYS.CLAIMS, null);
-  const storedActivity = readStorage<ActivityEvent[] | null>(STORAGE_KEYS.ACTIVITY, null);
+  const storedItems = readStorage<unknown>(STORAGE_KEYS.ITEMS, null);
+  const storedClaims = readStorage<unknown>(STORAGE_KEYS.CLAIMS, null);
+  const storedActivity = readStorage<unknown>(STORAGE_KEYS.ACTIVITY, null);
 
-  if (!alreadySeeded || !storedItems) {
+  if (!alreadySeeded || !Array.isArray(storedItems)) {
     writeStorage(STORAGE_KEYS.ITEMS, SAMPLE_ITEMS);
     writeStorage(STORAGE_KEYS.CLAIMS, SAMPLE_CLAIMS);
     writeStorage(STORAGE_KEYS.ACTIVITY, SAMPLE_ACTIVITY);
@@ -71,15 +71,15 @@ function bootstrapStorage() {
   }
 
   return {
-    items: storedItems,
-    claims: storedClaims ?? SAMPLE_CLAIMS,
-    activity: storedActivity ?? SAMPLE_ACTIVITY,
+    items: storedItems as ItemReport[],
+    claims: Array.isArray(storedClaims) ? (storedClaims as ClaimRecord[]) : SAMPLE_CLAIMS,
+    activity: Array.isArray(storedActivity) ? (storedActivity as ActivityEvent[]) : SAMPLE_ACTIVITY,
   };
 }
 
 export function ItemProvider({ children }: { children: React.ReactNode }) {
   const { user, resetUsersToSeed } = useAuth();
-  const initial = bootstrapStorage();
+  const [initial] = useState(() => bootstrapStorage());
 
   const [items, setItems] = useState<ItemReport[]>(initial.items);
   const [claims, setClaims] = useState<ClaimRecord[]>(initial.claims);
